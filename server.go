@@ -138,10 +138,12 @@ func JalankanServer() {
 	fmt.Println("Panjang gen simpanse:", len(genSimpanse))
 
 	// Daftarkan alamat yang dilayani server.
+	//   /api/lcs -> dijawab oleh handlerLCS (data JSON)
+	//   /        -> file-file di folder "web" (halaman frontend, index.html)
 	http.HandleFunc("/api/lcs", handlerLCS)
+	http.Handle("/", http.FileServer(http.Dir("web")))
 
-	fmt.Println("Server jalan di http://localhost:8080")
-	fmt.Println("Coba buka: http://localhost:8080/api/lcs?n=500&algoritma=keduanya")
+	fmt.Println("Server jalan. Buka aplikasi di: http://localhost:8080")
 	fmt.Println("Tekan Ctrl+C untuk mematikan server.")
 
 	// Menyalakan server. Baris ini tidak pernah selesai selama server menyala.

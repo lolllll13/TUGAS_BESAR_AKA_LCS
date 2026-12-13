@@ -1,4 +1,3 @@
-
 package main
 
 import (
@@ -14,6 +13,12 @@ type DNARecord struct {
 	Sequence string
 	Class    int
 }
+type DNAPair struct {
+	Class         int
+	Index         int
+	HumanSequence string
+	ChimpSequence string
+}
 
 func LoadDataset(filename string) ([]DNARecord, error) {
 	file, err := os.Open(filename)
@@ -26,7 +31,6 @@ func LoadDataset(filename string) ([]DNARecord, error) {
 	reader.Comma = '\t'
 	reader.FieldsPerRecord = 2
 
-
 	_, err = reader.Read()
 	if err != nil {
 		return nil, err
@@ -34,7 +38,6 @@ func LoadDataset(filename string) ([]DNARecord, error) {
 
 	var records []DNARecord
 
-	
 	for {
 		row, err := reader.Read()
 
@@ -65,12 +68,37 @@ func LoadDataset(filename string) ([]DNARecord, error) {
 }
 
 func GroupByClass(records []DNARecord) map[int][]DNARecord {
-    groups := make(map[int][]DNARecord)
+	groups := make(map[int][]DNARecord)
 
-    for _, record := range records {
-        groups[record.Class] = append(groups[record.Class], record)
-    }
+	for _, record := range records {
+		groups[record.Class] = append(groups[record.Class], record)
+	}
 
-    return groups
+	return groups
 }
+func PairByClass(humanGroups map[int][]DNARecord, chimpGroups map[int][]DNARecord) []DNAPair {
+	var pairs []DNAPair
 
+	for class := 0; class <= 6; class++ {
+		humanRecords := humanGroups[class]
+		chimpRecords := chimpGroups[class]
+
+		jumlahPasangan := len(humanRecords)
+		if len(chimpRecords) < jumlahPasangan {
+			jumlahPasangan = len(chimpRecords)
+		}
+
+		for i := 0; i < jumlahPasangan; i++ {
+			pair := DNAPair{
+				Class:         class,
+				Index:         i,
+				HumanSequence: humanRecords[i].Sequence,
+				ChimpSequence: chimpRecords[i].Sequence,
+			}
+
+			pairs = append(pairs, pair)
+		}
+	}
+
+	return pairs
+}

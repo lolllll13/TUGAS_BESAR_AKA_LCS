@@ -1,6 +1,6 @@
 package main
 
-func LCSRecursiveHelper(x string, y string, i int, j int, memo [][]int) int {
+func LCSRecursiveHelper(x string, y string, i int, j int, memo [][]int32) int32 {
 
     // Kondisi dasar
     if i == 0 || j == 0 {
@@ -35,10 +35,11 @@ func LCSRecursive(x string, y string) (int, string) {
     n := len(y)
 
     // Membuat tabel memo
-    memo := make([][]int, m+1)
+    // int32 (4 byte) memakai setengah memori dibanding int (8 byte).
+    memo := make([][]int32, m+1)
 
     for i := 0; i <= m; i++ {
-        memo[i] = make([]int, n+1)
+        memo[i] = make([]int32, n+1)
 
         for j := 0; j <= n; j++ {
             memo[i][j] = -1
@@ -46,16 +47,17 @@ func LCSRecursive(x string, y string) (int, string) {
     }
 
     // Menghitung panjang LCS
-    panjang := LCSRecursiveHelper(x, y, m, n, memo)
+    panjang := int(LCSRecursiveHelper(x, y, m, n, memo))
 
     // Membangun sequence LCS
+    // Huruf dikumpulkan dari belakang ke depan, lalu dibalik di akhir.
     i := m
     j := n
-    lcs := ""
+    lcs := make([]byte, 0, panjang)
 
     for i > 0 && j > 0 {
         if x[i-1] == y[j-1] {
-            lcs = string(x[i-1]) + lcs
+            lcs = append(lcs, x[i-1])
             i--
             j--
         } else if memo[i-1][j] > memo[i][j-1] {
@@ -65,5 +67,7 @@ func LCSRecursive(x string, y string) (int, string) {
         }
     }
 
-    return panjang, lcs
+    balikUrutan(lcs)
+
+    return panjang, string(lcs)
 }

@@ -1,482 +1,168 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LCS DNA Manusia vs Simpanse — Iteratif vs Rekursif</title>
-<link rel="icon" href="data:,">
-<style>
-  :root {
-    color-scheme: light;
-    --surface-0: #f6f6f4;
-    --surface-1: #ffffff;
-    --border: #e2e2df;
-    --grid: #ececea;
-    --axis: #9c9c9c;
-    --text-primary: #191919;
-    --text-secondary: #666666;
-    --series-1: #257de0;   /* iteratif */
-    --series-2: #f47230;   /* rekursif */
-    --accent: #257de0;
-    --danger: #c62828;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      color-scheme: dark;
-      --surface-0: #111111;
-      --surface-1: #191919;
-      --border: #2e2e2e;
-      --grid: #262626;
-      --axis: #6b6b6b;
-      --text-primary: #efefef;
-      --text-secondary: #9c9c9c;
-      --series-1: #338ced;
-      --series-2: #e76624;
-      --accent: #338ced;
-      --danger: #ef6b6b;
-    }
-  }
-
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    background: var(--surface-0);
-    color: var(--text-primary);
-    line-height: 1.45;
-  }
-  main { max-width: 980px; margin: 0 auto; padding: 20px 16px 48px; }
-  header h1 { font-size: 1.45rem; margin: 0 0 4px; }
-  header p { margin: 0; color: var(--text-secondary); font-size: 0.95rem; }
-
-  .card {
-    background: var(--surface-1);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 16px;
-    margin-top: 16px;
-  }
-  .card h2 { font-size: 1.05rem; margin: 0 0 12px; }
-
-  .controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
-  .field { display: flex; flex-direction: column; gap: 6px; }
-  .field > span { font-size: 0.85rem; color: var(--text-secondary); }
-  input[type=number] {
-    width: 140px; padding: 9px 10px; font-size: 1rem;
-    border: 1px solid var(--border); border-radius: 8px;
-    background: var(--surface-0); color: var(--text-primary);
-  }
-  .segmented { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
-  .segmented label { position: relative; }
-  .segmented input { position: absolute; opacity: 0; pointer-events: none; }
-  .segmented span {
-    display: block; padding: 9px 14px; font-size: 0.95rem; cursor: pointer;
-    border-right: 1px solid var(--border); user-select: none;
-  }
-  .segmented label:last-child span { border-right: 0; }
-  .segmented input:checked + span { background: var(--accent); color: #fff; }
-  .segmented input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: -2px; }
-
-  button {
-    padding: 9px 14px; font-size: 0.95rem; border-radius: 8px; cursor: pointer;
-    border: 1px solid var(--border); background: var(--surface-0); color: var(--text-primary);
-  }
-  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-  button:disabled { opacity: 0.5; cursor: not-allowed; }
-  .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
-
-  .hint { font-size: 0.85rem; color: var(--text-secondary); margin: 10px 0 0; }
-  #status { margin-top: 10px; font-size: 0.92rem; min-height: 1.4em; }
-  #status.error { color: var(--danger); }
-
-  .table-wrap { overflow-x: auto; }
-  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
-  th, td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--grid); white-space: nowrap; }
-  th { color: var(--text-secondary); font-weight: 600; font-size: 0.82rem; }
-  th:first-child, td:first-child { text-align: left; }
-  .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
-  .empty { color: var(--text-secondary); text-align: center; padding: 24px 0; }
-
-  .legend { display: flex; gap: 16px; font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 6px; }
-  .legend i { display: inline-block; width: 16px; height: 2px; vertical-align: middle; margin-right: 6px; }
-  #chart { position: relative; }
-  #chart svg { display: block; width: 100%; height: auto; touch-action: none; }
-  #chart text { fill: var(--text-secondary); font-size: 11px; }
-  .tooltip {
-    position: absolute; pointer-events: none; display: none;
-    background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px;
-    padding: 8px 10px; font-size: 0.82rem; box-shadow: 0 4px 14px rgba(0,0,0,.12);
-    white-space: nowrap; font-variant-numeric: tabular-nums;
-  }
-  .tooltip b { display: block; margin-bottom: 4px; }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LCS DNA Manusia vs Simpanse</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 900px; margin: auto; padding: 16px; }
+    .kotak { border: 1px solid #ccc; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+    label { margin-right: 12px; }
+    select, input, button { padding: 6px; margin: 4px 0; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #ccc; padding: 6px; text-align: right; }
+    th { background: #eee; }
+  </style>
 </head>
 <body>
-<main>
-  <header>
-    <h1>LCS DNA Manusia vs Simpanse</h1>
-    <p>Perbandingan running time algoritma Longest Common Subsequence versi <b>iteratif</b> (dynamic programming) dan <b>rekursif</b> (dengan memo), memakai n huruf pertama gen terpanjang manusia dan simpanse.</p>
-  </header>
+  <h1>LCS DNA Manusia vs Simpanse</h1>
+  <p>Perbandingan running time algoritma LCS iteratif dan rekursif.</p>
 
-  <!-- Fitur 2 & 3: pilih algoritma dan input size -->
-  <section class="card">
-    <h2>Pengujian</h2>
-    <div class="controls">
-      <div class="field">
-        <span>Algoritma</span>
-        <div class="segmented" role="radiogroup" aria-label="Algoritma">
-          <label><input type="radio" name="algoritma" value="iteratif"><span>Iteratif</span></label>
-          <label><input type="radio" name="algoritma" value="rekursif"><span>Rekursif</span></label>
-          <label><input type="radio" name="algoritma" value="keduanya" checked><span>Keduanya</span></label>
-        </div>
-      </div>
-      <label class="field">
-        <span>Input size n (1–10000)</span>
-        <input type="number" id="inputN" min="1" max="10000" step="1" value="500">
-      </label>
-      <div class="buttons">
-        <button class="primary" id="btnJalankan">Jalankan</button>
-        <button id="btnSemua">Jalankan semua ukuran</button>
-        <button id="btnStop" disabled>Berhenti</button>
-      </div>
+  <!-- Inputan -->
+  <div class="kotak">
+    <label>Algoritma:
+      <select id="algoritma">
+        <option value="keduanya">Keduanya</option>
+        <option value="iteratif">Iteratif</option>
+        <option value="rekursif">Rekursif</option>
+      </select>
+    </label>
+
+    <label>Kasus:
+      <select id="kasus" onchange="tampilkan()">
+        <option value="asli">Data asli</option>
+        <option value="best">Best case</option>
+        <option value="worst">Worst case</option>
+      </select>
+    </label>
+
+    <label>Input size n:
+      <input type="number" id="n" value="100" min="1" max="10000">
+    </label>
+
+    <br>
+    <button onclick="jalankanSatu()">Jalankan</button>
+    <button onclick="jalankanSemua()">Jalankan semua ukuran</button>
+    <button onclick="hapus()">Hapus hasil</button>
+    <p id="status"></p>
+  </div>
+
+  <!--  ini grafik nya -->
+  <div class="kotak">
+    <h3>Grafik Running Time</h3>
+    <canvas id="grafik"></canvas>
+  </div>
+
+  <!-- ini tabel -->
+  <div class="kotak">
+    <h3>Tabel Perbandingan</h3>
+    <div style="overflow-x: auto">
+    <table>
+      <thead>
+        <tr>
+          <th>Kasus</th>
+          <th>n</th>
+          <th>Iteratif (ms)</th>
+          <th>Rekursif (ms)</th>
+          <th>Panjang LCS</th>
+          <th>Kemiripan (%)</th>
+        </tr>
+      </thead>
+      <tbody id="isiTabel"></tbody>
+    </table>
     </div>
-    <p class="hint">"Jalankan semua ukuran" menguji n = <span id="daftarUkuran"></span> secara berurutan. n besar butuh beberapa detik.</p>
-    <div id="status" role="status" aria-live="polite"></div>
-  </section>
+  </div>
 
-  <!-- Fitur 5: grafik -->
-  <section class="card">
-    <h2>Grafik running time</h2>
-    <div class="legend" id="legend">
-      <span><i style="background:var(--series-1)"></i>Iteratif</span>
-      <span><i style="background:var(--series-2)"></i>Rekursif</span>
-    </div>
-    <div id="chart"><div class="tooltip" id="tooltip"></div></div>
-  </section>
+  <script>
+    let hasil = []; // hasil hasil pengujian   
+    const daftarUkuran = [1, 10, 20, 50, 100, 200, 500, 1000, 2000, 3000,
+                          4000, 5000, 6000, 7000, 8000, 9000, 10000];
 
-  <!-- Fitur 4: tabel perbandingan -->
-  <section class="card">
-    <h2>Tabel perbandingan</h2>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>n</th>
-            <th><span class="swatch" style="background:var(--series-1)"></span>Iteratif (ms)</th>
-            <th><span class="swatch" style="background:var(--series-2)"></span>Rekursif (ms)</th>
-            <th>Rekursif ÷ Iteratif</th>
-            <th>Panjang LCS</th>
-            <th>Kemiripan</th>
-          </tr>
-        </thead>
-        <tbody id="tbody"></tbody>
-      </table>
-    </div>
-    <div class="buttons" style="margin-top:12px">
-      <button id="btnCsv">Unduh CSV</button>
-      <button id="btnHapus">Hapus semua hasil</button>
-    </div>
-    <p class="hint">Kemiripan = panjang LCS ÷ n × 100%. Waktu adalah rata-rata satu kali jalan.</p>
-  </section>
-</main>
+    // pembuatannya grafik kosong 
+    const grafik = new Chart(document.getElementById("grafik"), {
+      type: "scatter",
+      data: {
+        datasets: [
+          { label: "Iteratif", data: [], showLine: true, borderColor: "blue", backgroundColor: "blue" },
+          { label: "Rekursif", data: [], showLine: true, borderColor: "orange", backgroundColor: "orange" }
+        ]
+      },
+      options: {
+        animation: false,
+        scales: {
+          x: { title: { display: true, text: "Input size n" } },
+          y: { title: { display: true, text: "Waktu (ms)" } }
+        }
+      }
+    });
 
-<script>
-// ---------- Pengaturan ----------
-const DAFTAR_UKURAN = [1, 10, 20, 50, 100, 200, 500, 1000, 2000, 3000, 4000,
-                       5000, 6000, 7000, 8000, 9000, 10000];
-const BATAS_BAWAH = 1, BATAS_ATAS = 10000;
+    // panggil backendnya go dari radit
+    async function uji(n) {
+      const algoritma = document.getElementById("algoritma").value;
+      const kasus = document.getElementById("kasus").value;
+      document.getElementById("status").innerText = "Menjalankan n = " + n + " ...";
 
-// Hasil disimpan per n. Kalau n yang sama dijalankan lagi, nilainya diganti.
-// { n, iteratifNs, rekursifNs, panjangLcs }  (null = belum pernah dijalankan)
-const hasil = new Map();
-let berhenti = false;
+      const respon = await fetch("/api/lcs?n=" + n + "&algoritma=" + algoritma + "&kasus=" + kasus);
+      if (!respon.ok) {
+        document.getElementById("status").innerText = await respon.text();
+        return false;
+      }
+      const data = await respon.json();
 
-const $ = (id) => document.getElementById(id);
-$("daftarUkuran").textContent = DAFTAR_UKURAN.join(", ");
-
-const fmtAngka = (v, maxDigit) =>
-  v.toLocaleString("id-ID", { maximumFractionDigits: maxDigit });
-
-// Waktu dalam ms dengan jumlah desimal yang menyesuaikan besarnya angka.
-function fmtMs(ns) {
-  if (ns == null) return "—";
-  const ms = ns / 1e6;
-  if (ms >= 100) return fmtAngka(ms, 1);
-  if (ms >= 1) return fmtAngka(ms, 3);
-  return ms.toLocaleString("id-ID", { maximumSignificantDigits: 3 });
-}
-
-function algoritmaDipilih() {
-  return document.querySelector('input[name="algoritma"]:checked').value;
-}
-
-function setStatus(teks, error = false) {
-  $("status").textContent = teks;
-  $("status").className = error ? "error" : "";
-}
-
-function setSibuk(sibuk) {
-  $("btnJalankan").disabled = sibuk;
-  $("btnSemua").disabled = sibuk;
-  $("btnHapus").disabled = sibuk;
-  $("btnStop").disabled = !sibuk;
-}
-
-// ---------- Memanggil backend Go ----------
-async function panggilApi(n, algoritma) {
-  const res = await fetch(`/api/lcs?n=${n}&algoritma=${algoritma}`);
-  if (!res.ok) throw new Error((await res.text()).trim());
-  const data = await res.json();
-
-  const lama = hasil.get(n) || { n, iteratifNs: null, rekursifNs: null, panjangLcs: null };
-  if (data.iteratif_ns >= 0) lama.iteratifNs = data.iteratif_ns;   // -1 = tidak dijalankan
-  if (data.rekursif_ns >= 0) lama.rekursifNs = data.rekursif_ns;
-  lama.panjangLcs = data.panjang_lcs;
-  hasil.set(n, lama);
-  gambarSemua();
-}
-
-function bacaN() {
-  const teks = $("inputN").value.trim();
-  const n = Number(teks);
-  if (teks === "" || !Number.isInteger(n) || n < BATAS_BAWAH || n > BATAS_ATAS) {
-    setStatus("n harus bilangan bulat 1 sampai 10000.", true);
-    return null;
-  }
-  return n;
-}
-
-$("btnJalankan").addEventListener("click", async () => {
-  const n = bacaN();
-  if (n === null) return;
-  setSibuk(true);
-  setStatus(`Menjalankan n = ${fmtAngka(n, 0)}…`);
-  try {
-    await panggilApi(n, algoritmaDipilih());
-    setStatus(`Selesai: n = ${fmtAngka(n, 0)}.`);
-  } catch (e) {
-    setStatus("Gagal: " + e.message, true);
-  }
-  setSibuk(false);
-});
-
-$("inputN").addEventListener("keydown", (e) => {
-  if (e.key === "Enter" && !$("btnJalankan").disabled) $("btnJalankan").click();
-});
-
-$("btnSemua").addEventListener("click", async () => {
-  const algoritma = algoritmaDipilih();
-  berhenti = false;
-  setSibuk(true);
-  for (let i = 0; i < DAFTAR_UKURAN.length; i++) {
-    if (berhenti) { setStatus(`Dihentikan setelah ${i} dari ${DAFTAR_UKURAN.length} ukuran.`); break; }
-    const n = DAFTAR_UKURAN[i];
-    setStatus(`Menjalankan n = ${fmtAngka(n, 0)} (${i + 1} dari ${DAFTAR_UKURAN.length})…`);
-    try {
-      await panggilApi(n, algoritma);
-    } catch (e) {
-      setStatus("Gagal di n = " + n + ": " + e.message, true);
-      break;
+      // hapus hasil lama dengan kasus dan n yang sama, lalu simpan yang baru
+      hasil = hasil.filter(h => !(h.kasus === data.kasus && h.n === data.n));
+      hasil.push(data);
+      hasil.sort((a, b) => a.n - b.n);
+      tampilkan();
+      return true;
     }
-    if (i === DAFTAR_UKURAN.length - 1) setStatus(`Selesai: ${DAFTAR_UKURAN.length} ukuran diuji.`);
-  }
-  setSibuk(false);
-});
 
-$("btnStop").addEventListener("click", () => {
-  berhenti = true;
-  setStatus("Menunggu pengujian yang sedang berjalan selesai, lalu berhenti…");
-});
-
-$("btnHapus").addEventListener("click", () => {
-  hasil.clear();
-  gambarSemua();
-  setStatus("Semua hasil dihapus.");
-});
-
-$("btnCsv").addEventListener("click", () => {
-  const baris = ["n,iteratif_ns,rekursif_ns,panjang_lcs,kemiripan_persen"];
-  for (const h of urutkan()) {
-    const kemiripan = h.panjangLcs == null ? "" : (h.panjangLcs / h.n * 100).toFixed(2);
-    baris.push([h.n, h.iteratifNs ?? "", h.rekursifNs ?? "", h.panjangLcs ?? "", kemiripan].join(","));
-  }
-  const blob = new Blob([baris.join("\n") + "\n"], { type: "text/csv" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "hasil_running_time.csv";
-  a.click();
-  URL.revokeObjectURL(a.href);
-});
-
-const urutkan = () => [...hasil.values()].sort((a, b) => a.n - b.n);
-
-// ---------- Fitur 4: tabel ----------
-function gambarTabel() {
-  const data = urutkan();
-  const tbody = $("tbody");
-  if (data.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="6" class="empty">Belum ada hasil. Isi n lalu klik "Jalankan".</td></tr>`;
-    return;
-  }
-  tbody.innerHTML = data.map((h) => {
-    const rasio = (h.iteratifNs && h.rekursifNs) ? fmtAngka(h.rekursifNs / h.iteratifNs, 2) + "×" : "—";
-    const kemiripan = h.panjangLcs == null ? "—" : fmtAngka(h.panjangLcs / h.n * 100, 2) + "%";
-    return `<tr>
-      <td>${fmtAngka(h.n, 0)}</td>
-      <td>${fmtMs(h.iteratifNs)}</td>
-      <td>${fmtMs(h.rekursifNs)}</td>
-      <td>${rasio}</td>
-      <td>${h.panjangLcs == null ? "—" : fmtAngka(h.panjangLcs, 0)}</td>
-      <td>${kemiripan}</td>
-    </tr>`;
-  }).join("");
-}
-
-// ---------- Fitur 5: grafik (SVG, tanpa library luar) ----------
-const SERI = [
-  { kunci: "iteratifNs", nama: "Iteratif", warna: "var(--series-1)" },
-  { kunci: "rekursifNs", nama: "Rekursif", warna: "var(--series-2)" },
-];
-
-// Angka "bulat" untuk garis bantu sumbu (1, 2, 5, 10, 20, 50, ...).
-function tickRapi(maks, jumlah) {
-  if (maks <= 0) return [0];
-  const kasar = maks / jumlah;
-  const pangkat = Math.pow(10, Math.floor(Math.log10(kasar)));
-  const langkah = [1, 2, 5, 10].map((k) => k * pangkat).find((s) => s >= kasar);
-  const ticks = [];
-  for (let v = 0; v <= maks + langkah * 0.001; v += langkah) ticks.push(+v.toPrecision(12));
-  if (ticks[ticks.length - 1] < maks) ticks.push(+(ticks[ticks.length - 1] + langkah).toPrecision(12));
-  return ticks;
-}
-
-function gambarGrafik() {
-  const wadah = $("chart");
-  const tooltip = $("tooltip");
-  wadah.querySelector("svg")?.remove();
-  tooltip.style.display = "none";
-
-  const data = urutkan();
-  const W = Math.max(wadah.clientWidth, 300);
-  const H = Math.round(Math.min(380, Math.max(240, W * 0.5)));
-  const m = { atas: 12, kanan: 70, bawah: 40, kiri: 58 };
-  const lebar = W - m.kiri - m.kanan, tinggi = H - m.atas - m.bawah;
-
-  const ns = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(ns, "svg");
-  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  svg.setAttribute("role", "img");
-  svg.setAttribute("aria-label", "Grafik running time iteratif dan rekursif terhadap n");
-  const el = (tag, attr, induk = svg) => {
-    const e = document.createElementNS(ns, tag);
-    for (const k in attr) e.setAttribute(k, attr[k]);
-    induk.appendChild(e);
-    return e;
-  };
-
-  const nilaiMs = data.flatMap((h) => SERI.map((s) => h[s.kunci]).filter((v) => v != null).map((v) => v / 1e6));
-  const maksN = data.length ? Math.max(...data.map((h) => h.n)) : 10000;
-  const ticksX = tickRapi(maksN, W < 500 ? 4 : 6);
-  const ticksY = tickRapi(nilaiMs.length ? Math.max(...nilaiMs) : 1, 5);
-  const xMaks = ticksX[ticksX.length - 1], yMaks = ticksY[ticksY.length - 1];
-  const sx = (n) => m.kiri + (n / xMaks) * lebar;
-  const sy = (ms) => m.atas + tinggi - (ms / yMaks) * tinggi;
-
-  // Garis bantu dan label sumbu Y
-  for (const t of ticksY) {
-    el("line", { x1: m.kiri, x2: m.kiri + lebar, y1: sy(t), y2: sy(t), stroke: "var(--grid)", "stroke-width": 1 });
-    const tx = el("text", { x: m.kiri - 8, y: sy(t) + 4, "text-anchor": "end" });
-    tx.textContent = fmtAngka(t, 3);
-  }
-  // Label sumbu X
-  for (const t of ticksX) {
-    const tx = el("text", { x: sx(t), y: m.atas + tinggi + 18, "text-anchor": "middle" });
-    tx.textContent = fmtAngka(t, 0);
-  }
-  el("line", { x1: m.kiri, x2: m.kiri + lebar, y1: m.atas + tinggi, y2: m.atas + tinggi, stroke: "var(--axis)", "stroke-width": 1 });
-  const judulX = el("text", { x: m.kiri + lebar / 2, y: H - 4, "text-anchor": "middle" });
-  judulX.textContent = "Input size n (huruf)";
-  const judulY = el("text", { x: 14, y: m.atas + tinggi / 2, "text-anchor": "middle", transform: `rotate(-90 14 ${m.atas + tinggi / 2})` });
-  judulY.textContent = "Waktu (ms)";
-
-  if (data.length === 0) {
-    const kosong = el("text", { x: m.kiri + lebar / 2, y: m.atas + tinggi / 2, "text-anchor": "middle" });
-    kosong.textContent = "Belum ada data";
-    wadah.appendChild(svg);
-    return;
-  }
-
-  // Garis dan titik tiap seri, plus label nama di ujung garis
-  const ujung = [];
-  for (const s of SERI) {
-    const titik = data.filter((h) => h[s.kunci] != null).map((h) => [sx(h.n), sy(h[s.kunci] / 1e6)]);
-    if (titik.length === 0) continue;
-    if (titik.length > 1) {
-      el("polyline", { points: titik.map((p) => p.join(",")).join(" "), fill: "none",
-        stroke: s.warna, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" });
+    async function jalankanSatu() {
+      const n = Number(document.getElementById("n").value);
+      const berhasil = await uji(n);
+      if (berhasil) {
+        document.getElementById("status").innerText = "Selesai.";
+      }
     }
-    for (const [x, y] of titik) {
-      el("circle", { cx: x, cy: y, r: 4, fill: s.warna, stroke: "var(--surface-1)", "stroke-width": 2 });
+
+    async function jalankanSemua() {
+      for (const n of daftarUkuran) {
+        await uji(n);
+      }
+      document.getElementById("status").innerText = "Selesai semua ukuran.";
     }
-    ujung.push({ s, x: titik[titik.length - 1][0], y: titik[titik.length - 1][1] });
-  }
-  // Label ujung: geser supaya tidak bertabrakan
-  ujung.sort((a, b) => a.y - b.y);
-  for (let i = 1; i < ujung.length; i++) {
-    if (ujung[i].y - ujung[i - 1].y < 14) ujung[i].y = ujung[i - 1].y + 14;
-  }
-  for (const u of ujung) {
-    const t = el("text", { x: u.x + 8, y: u.y + 4 });
-    t.textContent = u.s.nama;
-    t.style.fill = "var(--text-primary)";
-  }
 
-  // Crosshair + tooltip
-  const garis = el("line", { y1: m.atas, y2: m.atas + tinggi, stroke: "var(--axis)", "stroke-width": 1, "stroke-dasharray": "3 3", visibility: "hidden" });
-  const area = el("rect", { x: m.kiri, y: m.atas, width: lebar, height: tinggi, fill: "transparent" });
+    function hapus() {
+      hasil = [];
+      tampilkan();
+    }
 
-  function tunjuk(evt) {
-    const kotak = svg.getBoundingClientRect();
-    const skala = W / kotak.width;
-    const xSvg = (evt.clientX - kotak.left) * skala;
-    let terdekat = data[0];
-    for (const h of data) if (Math.abs(sx(h.n) - xSvg) < Math.abs(sx(terdekat.n) - xSvg)) terdekat = h;
-    const x = sx(terdekat.n);
-    garis.setAttribute("x1", x); garis.setAttribute("x2", x);
-    garis.setAttribute("visibility", "visible");
+    // Ubah nanodetik ke milidetik
+    function keMs(ns) {
+      if (ns < 0) return "-";
+      return (ns / 1000000).toFixed(4);
+    }
 
-    tooltip.innerHTML = `<b>n = ${fmtAngka(terdekat.n, 0)}</b>` + SERI.map((s) =>
-      `<div><span class="swatch" style="background:${s.warna}"></span>${s.nama}: ${fmtMs(terdekat[s.kunci])} ms</div>`
-    ).join("");
-    tooltip.style.display = "block";
-    const xLayar = x / skala;
-    const lebarTip = tooltip.offsetWidth;
-    tooltip.style.left = (xLayar + 12 + lebarTip > kotak.width ? xLayar - 12 - lebarTip : xLayar + 12) + "px";
-    tooltip.style.top = (m.atas / skala + 8) + "px";
-  }
-  function sembunyi() {
-    garis.setAttribute("visibility", "hidden");
-    tooltip.style.display = "none";
-  }
-  area.addEventListener("pointermove", tunjuk);
-  area.addEventListener("pointerdown", tunjuk);
-  area.addEventListener("pointerleave", sembunyi);
+    // tampilkan tabel sama grafik
+    function tampilkan() {
+      // tabelnya semua hasil
+      let baris = "";
+      for (const h of hasil) {
+        const kemiripan = (h.panjang_lcs / h.n * 100).toFixed(2);
+        baris += "<tr><td>" + h.kasus + "</td><td>" + h.n + "</td><td>" + keMs(h.iteratif_ns) +
+                 "</td><td>" + keMs(h.rekursif_ns) + "</td><td>" + h.panjang_lcs +
+                 "</td><td>" + kemiripan + "</td></tr>";
+      }
+      document.getElementById("isiTabel").innerHTML = baris;
 
-  wadah.appendChild(svg);
-}
-
-function gambarSemua() {
-  gambarTabel();
-  gambarGrafik();
-}
-
-let tundaResize;
-window.addEventListener("resize", () => {
-  clearTimeout(tundaResize);
-  tundaResize = setTimeout(gambarGrafik, 120);
-});
-
-gambarSemua();
-</script>
+      // grafik kasus yang lagi dipilih
+      const kasus = document.getElementById("kasus").value;
+      const dipilih = hasil.filter(h => h.kasus === kasus);
+      grafik.data.datasets[0].data = dipilih.filter(h => h.iteratif_ns >= 0).map(h => ({ x: h.n, y: h.iteratif_ns / 1000000 }));
+      grafik.data.datasets[1].data = dipilih.filter(h => h.rekursif_ns >= 0).map(h => ({ x: h.n, y: h.rekursif_ns / 1000000 }));
+      grafik.update();
+    }
+  </script>
 </body>
 </html>

@@ -5,10 +5,12 @@ import (
 	"log"
 	"net/http"
 	"strconv"
+	"time"
 )
 
 var genManusia string
 var genSimpanse string
+
 
 func handler(w http.ResponseWriter, r *http.Request) {
 	teks := r.URL.Query().Get("n")
@@ -19,8 +21,17 @@ func handler(w http.ResponseWriter, r *http.Request) {
 	}
 	x := genManusia[:n]
 	y := genSimpanse[:n]
-	panjang,_ := LCSIterative(x, y)
-	fmt.Fprintln(w,"Panjang LCS:", panjang)
+	ulangan := 0
+	panjang := 0
+	mulai := time.Now()
+	for time.Since(mulai) < 100*time.Millisecond {
+		panjang,_ = LCSIterative(x, y)
+		ulangan++
+	}
+	waktu := time.Since(mulai).Nanoseconds() / int64(ulangan)
+	fmt.Fprintln(w,"Panjang LCS:", panjang) 
+	fmt.Fprintln(w,"Waktu:", waktu, "ns")
+
 }
 
 func runServer() {

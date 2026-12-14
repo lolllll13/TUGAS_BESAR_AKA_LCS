@@ -1,12 +1,13 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"log"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
-	"encoding/json"
 )
 
 var genManusia string
@@ -30,6 +31,13 @@ func handler(w http.ResponseWriter, r *http.Request) {
 	}
 	x := genManusia[:n]
 	y := genSimpanse[:n]
+	kasus := r.URL.Query().Get("kasus")
+	if (kasus == "best"){
+		y = genManusia[:n]
+	}else if (kasus == "worst"){	
+		x = strings.Repeat("A", n)
+		y = strings.Repeat("C", n)
+	}	
 	algoritma := r.URL.Query().Get("algoritma")
 	var waktuIter int64 = -1
 	waktuRek := int64(-1)
@@ -57,7 +65,7 @@ func handler(w http.ResponseWriter, r *http.Request) {
 	
 	hasil := Hasil{
 		N: n,
-		Kasus: "asli",
+		Kasus: kasus,
 	IteratifNs: waktuIter,
 	RekursifNs: waktuRek,
 	PanjangLCS: panjang,

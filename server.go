@@ -6,10 +6,19 @@ import (
 	"net/http"
 	"strconv"
 	"time"
+	"encoding/json"
 )
 
 var genManusia string
 var genSimpanse string
+
+type Hasil struct {
+	N int `json:"n"`
+	Kasus string `json:"kasus"`
+	IteratifNs int64 `json:"iteratif_ns"`
+	RekursifNs int64 `json:"rekursif_ns"`
+	PanjangLCS int `json:"panjang_lcs"`
+}
 
 
 func handler(w http.ResponseWriter, r *http.Request) {
@@ -21,16 +30,40 @@ func handler(w http.ResponseWriter, r *http.Request) {
 	}
 	x := genManusia[:n]
 	y := genSimpanse[:n]
-	ulangan := 0
+	algoritma := r.URL.Query().Get("algoritma")
+	var waktuIter int64 = -1
+	waktuRek := int64(-1)
 	panjang := 0
+	if (algoritma == "iteratif" || algoritma == "keduanya") {	
+	ulangan := 0
 	mulai := time.Now()
 	for time.Since(mulai) < 100*time.Millisecond {
 		panjang,_ = LCSIterative(x, y)
 		ulangan++
 	}
-	waktu := time.Since(mulai).Nanoseconds() / int64(ulangan)
-	fmt.Fprintln(w,"Panjang LCS:", panjang) 
-	fmt.Fprintln(w,"Waktu:", waktu, "ns")
+	waktuIter = time.Since(mulai).Nanoseconds() / int64(ulangan)
+	}
+		if (algoritma == "rekursif" || algoritma == "keduanya") {	
+	ulangan := 0
+	mulai := time.Now()
+	for time.Since(mulai) < 100*time.Millisecond {
+		panjang,_ = LCSRecursive(x, y)
+		ulangan++
+	}
+	waktuRek = time.Since(mulai).Nanoseconds() / int64(ulangan)
+	}
+
+	
+	
+	hasil := Hasil{
+		N: n,
+		Kasus: "asli",
+	IteratifNs: waktuIter,
+	RekursifNs: waktuRek,
+	PanjangLCS: panjang,
+	}
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(hasil)
 
 }
 
@@ -58,5 +91,7 @@ func runServer() {
 		}
 	}
 	http.HandleFunc("/api/lcs", handler)
+	http.Handle("/", http.FileServer(http.Dir("web")))
+	http.FileServer(http.Dir("web"))
 	log.Fatal(http.ListenAndServe(":8080", nil))
 }

@@ -8,11 +8,6 @@ import (
 
 func main() {
 
-		if len(os.Args) > 1 && os.Args[1] == "server" {
-		JalankanServer()
-		return
-	}
-
 	human, err := LoadDataset("dataset/human.txt")
 	if err != nil {
 		fmt.Println("Gagal membaca dataset human:", err)
